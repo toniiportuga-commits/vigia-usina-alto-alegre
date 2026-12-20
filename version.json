@@ -1,9 +1,9 @@
 {
- "apkUrl": "https://toniiportuga-commits.github.io/vigia-usina-alto-alegre/gestao-de-escalas-online.apk",
+ "version": "2.9",
+ "versionCode": 11,
+ "apkUrl": "https://toniiportuga-commits.github.io/vigia-usina-alto-alegre/v2.9-vigia.apk",
+ "notes": "Notificação de atualização em todos os apps: o Vigia verifica ao abrir e a cada 5 minutos com o app aberto, avisa com notificação e banner com botão Baixar/Atualizar.",
  "app": "vigia-usina-alto-alegre",
- "notes": "Correção na tela Ausências: filtros começam em Todos, a lista mostra os registros e os contadores acompanham a lista exibida.",
- "releasedAt": "2026-12-20",
- "version": "2.8",
- "versionCode": 10,
- "webUrl": "https://toniiportuga-commits.github.io/vigia-usina-alto-alegre/"
+ "webUrl": "https://toniiportuga-commits.github.io/vigia-usina-alto-alegre/",
+ "releasedAt": "2026-12-20"
 }
