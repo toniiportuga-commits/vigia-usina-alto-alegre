@@ -1,9 +1,9 @@
 {
-    "apkUrl": "https://toniiportuga-commits.github.io/vigia-usina-alto-alegre/v3.3-vigia.apk",
+    "apkUrl": "https://toniiportuga-commits.github.io/vigia-usina-alto-alegre/v3.4-vigia.apk",
     "app": "vigia-usina-alto-alegre",
-    "notes": "Agora as regras de cobertura e informa\u00e7\u00f5es (onde cada revezador est\u00e1, hor\u00e1rios, aviso para a equipe) ficam no Supabase: o administrador altera em Configura\u00e7\u00f5es e vale para todos sem atualizar o app.",
+    "notes": "Correção de texto: agora é \"seu crachá\" em todo o app.",
     "releasedAt": "2026-12-20",
-    "version": "3.3",
-    "versionCode": 15,
+    "version": "3.4",
+    "versionCode": 16,
     "webUrl": "https://toniiportuga-commits.github.io/vigia-usina-alto-alegre/"
 }
