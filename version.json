@@ -1,9 +1,9 @@
 {
-    "apkUrl": "https://toniiportuga-commits.github.io/vigia-usina-alto-alegre/v3.4-vigia.apk",
+    "apkUrl": "https://toniiportuga-commits.github.io/vigia-usina-alto-alegre/v3.5-vigia.apk",
     "app": "vigia-usina-alto-alegre",
-    "notes": "Correção de texto: agora é \"seu crachá\" em todo o app.",
-    "releasedAt": "2026-12-20",
-    "version": "3.4",
-    "versionCode": 16,
+    "notes": "Revezamento corrigido: Revezador 01 na Portaria da Indústria (prioridade) e Central; Revezador 02 na OFAG/ALAG e Lobato. Novo quadro Quem trabalha onde, com definição manual pelo administrador por cima do automático.",
+    "releasedAt": "2026-12-24",
+    "version": "3.5",
+    "versionCode": 17,
     "webUrl": "https://toniiportuga-commits.github.io/vigia-usina-alto-alegre/"
 }
