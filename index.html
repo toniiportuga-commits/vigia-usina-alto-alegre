@@ -1328,7 +1328,7 @@ if(S.session&&!ui.recovery){syncAll().then(async()=>{await aplicarMatriculaPende
 
 <script>
 // ---------- Atualizações dentro do app ----------
-const APP_VERSAO="3.5", APP_VERSAO_CODIGO=17;
+const APP_VERSAO="3.6", APP_VERSAO_CODIGO=18;
 const UPDATE_URL="https://toniiportuga-commits.github.io/vigia-usina-alto-alegre/version.json";
 let updState={status:"",info:null,disponivel:false};
 function compararVersao(a,b){const pa=String(a||"0").split(".").map(n=>parseInt(n,10)||0),pb=String(b||"0").split(".").map(n=>parseInt(n,10)||0);
@@ -1390,10 +1390,10 @@ verificarAtualizacao(false);
 </script>
 
 <script>
-/* UPDATE_NOTIFY_V2 vigia v3.5 — checa ao abrir, ao voltar ao app e a cada 60s;
+/* UPDATE_NOTIFY_V2 vigia v3.6 — checa ao abrir, ao voltar ao app e a cada 60s;
    notificação nativa só é marcada como enviada depois de postada de verdade. */
 (function(){
- var APP="Vigia", CUR="3.5", CODE=17, URL="https://toniiportuga-commits.github.io/vigia-usina-alto-alegre/version.json";
+ var APP="Vigia", CUR="3.6", CODE=18, URL="https://toniiportuga-commits.github.io/vigia-usina-alto-alegre/version.json";
  var shownFor="", checking=false, lastNativeTry=0, snoozeUntil=0;
  function newer(info){ if(!info) return false; var c=parseInt(info.versionCode,10);
    if(!isNaN(c)&&c>0) return c>CODE;
@@ -1459,5 +1459,104 @@ verificarAtualizacao(false);
  else if(location.hash==="#/entrar"){ui.authMode="login";ui.err="";render();}
 }catch(e){}}
  window.addEventListener("hashchange",apply); setTimeout(apply,300);})();
+</script>
+<script>
+/* BACK_NAV_V1 vigia v3.6 — botão voltar (Android/web) volta para a tela ou
+   modal anterior em vez de sair do app. A navegação interna (go/modal) não
+   criava histórico, então mantemos uma pilha própria de descritores
+   {screen, auth, modal} observando render()/modal()/closeModal() — sem
+   alterar nenhuma tela, inclusive login/cadastro. history.pushState
+   sincroniza quando o ambiente permite (web); no WebView file://, se
+   pushState falhar, a pilha própria é a fonte e o Android chama
+   window.__appBack(): 1 = voltou um passo, 0 = está na raiz (sair). */
+(function(){
+ var entries=[], idx=-1, restoring=false, synced=true, pendingPops=0, lastPhase=null;
+ function modalEl(){return document.getElementById("modal");}
+ function modalAberto(){var m=modalEl();return !!(m&&m.innerHTML);}
+ function fase(){if(ui.recovery)return "recovery";return S.session?"app":"auth";}
+ function descritor(){
+  var f=fase(), aberto=modalAberto();
+  return {screen:f==="auth"?"__auth":ui.screen,
+          auth:f==="auth"?ui.authMode:null,
+          modal:aberto,
+          modalHtml:aberto?modalEl().innerHTML:""};
+ }
+ function igual(a,b){return !!a&&!!b&&a.screen===b.screen&&a.auth===b.auth&&a.modal===b.modal;}
+ function pushHistory(i){if(!synced)return;try{history.pushState({__vigiaI:i},"");}catch(e){synced=false;}}
+ function replaceHistory(i){if(!synced)return;try{history.replaceState({__vigiaI:i},"");}catch(e){synced=false;}}
+ function aplicar(d){
+  restoring=true;
+  try{
+   if(d.auth)ui.authMode=d.auth;
+   else if(d.screen!=="__auth")ui.screen=d.screen;
+   modalEl().innerHTML=d.modal?d.modalHtml:"";
+   render();
+   /* render() pode redirecionar (ex.: membro sem vínculo vai para
+      "vinculo", aprovado sai dele): o descritor segue a tela real. */
+   var real=descritor();
+   if(!igual(real,d)){d.screen=real.screen;d.auth=real.auth;d.modal=real.modal;}
+   if(d.modal)d.modalHtml=modalEl().innerHTML;
+   window.scrollTo(0,0);
+  }finally{restoring=false;}
+ }
+ function voltarUm(){
+  if(idx<=0){
+   /* Raiz com modal aberto (ex.: troca de fase com modal): fecha o modal. */
+   if(modalAberto()){modalEl().innerHTML="";
+    if(entries[0]){entries[0].modal=false;entries[0].modalHtml="";}
+    return 1;}
+   return 0;
+  }
+  idx--;aplicar(entries[idx]);
+  if(synced){
+   pendingPops++;
+   try{history.back();}
+   catch(e){pendingPops--;synced=false;}
+   /* Se o popstate não vier, o histórico dessincronizou: a pilha
+      própria passa a ser a única fonte. */
+   setTimeout(function(){if(pendingPops>0){pendingPops=0;synced=false;}},1000);
+  }
+  return 1;
+ }
+ function resetar(d){entries=[d];idx=0;replaceHistory(0);}
+ function registrar(){
+  if(restoring)return;
+  var f=fase(),d=descritor();
+  if(idx<0){lastPhase=f;resetar(d);return;}
+  var atual=entries[idx];
+  /* Troca de fase (login->app, logout->login, recuperação) ou vínculo
+     recém-aprovado (vinculo->inicio): nova raiz, para o voltar nunca
+     reentrar no app depois de sair nem voltar à tela de vínculo. */
+  if(f!==lastPhase||(!d.modal&&((atual.screen==="vinculo"&&d.screen==="inicio")||(d.screen==="vinculo"&&atual.screen!=="vinculo")))){
+   lastPhase=f;resetar(d);return;
+  }
+  lastPhase=f;
+  if(igual(d,atual)){atual.modalHtml=d.modalHtml;return;}
+  /* Navegar para o descritor imediatamente anterior (menu, fechar modal
+     pelo botão) é voltar, não empilhar de novo. */
+  if(idx>0&&igual(d,entries[idx-1])){voltarUm();return;}
+  entries.length=idx+1;entries.push(d);idx++;pushHistory(idx);
+ }
+ var _render=render;
+ render=function(){var r=_render.apply(this,arguments);registrar();return r;};
+ var _modal=modal;
+ modal=function(html){var r=_modal.apply(this,arguments);registrar();return r;};
+ var _closeModal=closeModal;
+ closeModal=function(){var r=_closeModal.apply(this,arguments);registrar();return r;};
+ window.addEventListener("popstate",function(ev){
+  if(pendingPops>0){pendingPops--;return;}
+  var st=ev.state;
+  if(st&&typeof st.__vigiaI==="number"){
+   var i=st.__vigiaI;
+   if(i>=0&&i<entries.length&&i!==idx){idx=i;lastPhase=fase();aplicar(entries[idx]);}
+  }else if(idx>0){
+   /* Entrada estranha ao nosso histórico (ex.: hash #/entrar/#cadastro
+      das páginas de acesso): um passo atrás na pilha própria. */
+   idx--;synced=false;aplicar(entries[idx]);
+  }
+ });
+ window.__appBack=function(){return voltarUm();};
+ registrar();
+})();
 </script>
 </body></html>
